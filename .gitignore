@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-server/
+
+# Environment variables (never commit real credentials)
+.env
+.env.local
+.env.*.local
+
+# Runtime demo uploads & local data
+server/uploads/*
+!server/uploads/.gitkeep
+server/data/demo-runtime.json
+
+# Logs & OS files
+*.log
+.DS_Store

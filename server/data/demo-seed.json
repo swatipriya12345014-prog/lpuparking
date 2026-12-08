@@ -1,0 +1,121 @@
+{
+  "users": [
+    {
+      "id": "demo-user-001",
+      "full_name": "Aarav Sharma",
+      "email": "demo@wheredidipark.app",
+      "profile_image": null,
+      "preferred_vehicle_id": "veh-demo-001",
+      "notification_preferences": {
+        "parkingReminders": true,
+        "soundAlerts": false,
+        "reminderLeadMinutes": 15
+      },
+      "privacy_settings": {
+        "defaultShareHours": 4,
+        "saveGpsHistory": true
+      },
+      "created_at": "2026-10-01T08:00:00.000Z"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "veh-demo-001",
+      "user_id": "demo-user-001",
+      "vehicle_type": "Four Wheeler",
+      "vehicle_name": "Honda City i-VTEC (Silver)",
+      "registration_number": "PB-08-EQ-4291",
+      "is_default": true,
+      "created_at": "2026-10-01T08:05:00.000Z"
+    },
+    {
+      "id": "veh-demo-002",
+      "user_id": "demo-user-001",
+      "vehicle_type": "Two Wheeler",
+      "vehicle_name": "TVS Jupiter 125 (Blue)",
+      "registration_number": "PB-08-DR-1184",
+      "is_default": false,
+      "created_at": "2026-10-03T09:15:00.000Z"
+    }
+  ],
+  "parking_sessions": [
+    {
+      "id": "sess-demo-active",
+      "user_id": "demo-user-001",
+      "vehicle_id": "veh-demo-001",
+      "vehicle_type": "Four Wheeler",
+      "vehicle_name": "Honda City i-VTEC (Silver)",
+      "registration_number": "PB-08-EQ-4291",
+      "parking_location_name": "Campus Central Block 34 Parking",
+      "building_name": "Academic Block 34 — Basement Deck",
+      "floor_number": "B1",
+      "parking_zone": "Zone B (Staff & Student)",
+      "row_number": "Row 04",
+      "slot_number": "B1-42",
+      "landmark": "Near Pillar P12 & North Elevator Lobby",
+      "latitude": 31.2554,
+      "longitude": 75.7049,
+      "photo_url": null,
+      "notes": "[Demo Session] Parked opposite the EV charging pillar. Exit stairs are 20m left.",
+      "parking_status": "active",
+      "reminder_at": null,
+      "share_token": null,
+      "share_expires_at": null,
+      "parked_at": "2026-12-08T13:15:00.000Z",
+      "completed_at": null,
+      "created_at": "2026-12-08T13:15:00.000Z"
+    },
+    {
+      "id": "sess-demo-hist-1",
+      "user_id": "demo-user-001",
+      "vehicle_id": "veh-demo-002",
+      "vehicle_type": "Two Wheeler",
+      "vehicle_name": "TVS Jupiter 125 (Blue)",
+      "registration_number": "PB-08-DR-1184",
+      "parking_location_name": "UniMall Open Two-Wheeler Bay",
+      "building_name": "UniMall North Plaza",
+      "floor_number": "Ground",
+      "parking_zone": "Zone A (2W Shade)",
+      "row_number": "Row 02",
+      "slot_number": "TW-19",
+      "landmark": "Next to Main Bookshop Entrance",
+      "latitude": 31.2539,
+      "longitude": 75.7032,
+      "photo_url": null,
+      "notes": "[Demo History] Helmet locked under seat.",
+      "parking_status": "completed",
+      "reminder_at": null,
+      "share_token": null,
+      "share_expires_at": null,
+      "parked_at": "2026-12-07T09:10:00.000Z",
+      "completed_at": "2026-12-07T14:40:00.000Z",
+      "created_at": "2026-12-07T09:10:00.000Z"
+    },
+    {
+      "id": "sess-demo-hist-2",
+      "user_id": "demo-user-001",
+      "vehicle_id": "veh-demo-001",
+      "vehicle_type": "Four Wheeler",
+      "vehicle_name": "Honda City i-VTEC (Silver)",
+      "registration_number": "PB-08-EQ-4291",
+      "parking_location_name": "City Center Multi-Level Parking",
+      "building_name": "MBD Neopolis Mall Deck",
+      "floor_number": "Level 3",
+      "parking_zone": "Violet Wing",
+      "row_number": "Row 07",
+      "slot_number": "3V-108",
+      "landmark": "Behind Food Court Escalator C",
+      "latitude": 31.2981,
+      "longitude": 75.5902,
+      "photo_url": null,
+      "notes": "[Demo History] Paid parking ticket kept in glovebox.",
+      "parking_status": "completed",
+      "reminder_at": null,
+      "share_token": null,
+      "share_expires_at": null,
+      "parked_at": "2026-12-05T16:20:00.000Z",
+      "completed_at": "2026-12-05T19:05:00.000Z",
+      "created_at": "2026-12-05T16:20:00.000Z"
+    }
+  ]
+}
