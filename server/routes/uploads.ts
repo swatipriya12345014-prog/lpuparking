@@ -3,12 +3,16 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { Router } from 'express';
 import multer from 'multer';
-import { UPLOADS_DIR, isSupabaseConfigured } from '../config.js';
+import { IS_VERCEL, UPLOADS_DIR, isSupabaseConfigured } from '../config.js';
 import { requireAuth } from '../middleware/auth.js';
 import { createUserSupabaseClient } from '../services/supabaseClient.js';
 
-if (!fs.existsSync(UPLOADS_DIR)) {
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  }
+} catch {
+  // Ignore if filesystem is read-only
 }
 
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
@@ -41,6 +45,15 @@ uploadsRouter.post('/', upload.single('photo'), async (req, res) => {
   const safeName = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}${ext}`;
 
   if (!isSupabaseConfigured) {
+    if (IS_VERCEL) {
+      // Return inline data URL on Vercel serverless so images render across invocations
+      const base64 = file.buffer.toString('base64');
+      res.status(201).json({ url: `data:${file.mimetype};base64,${base64}` });
+      return;
+    }
+    if (!fs.existsSync(UPLOADS_DIR)) {
+      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    }
     const dest = path.join(UPLOADS_DIR, safeName);
     fs.writeFileSync(dest, file.buffer);
     res.status(201).json({ url: `/uploads/${safeName}` });

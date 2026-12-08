@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { DATA_DIR } from '../config.js';
+import { DATA_DIR, SEED_DIR } from '../config.js';
 import type { ParkingSession, UserProfile, Vehicle } from '../types.js';
 
 interface DemoDatabase {
@@ -10,23 +10,149 @@ interface DemoDatabase {
   parking_sessions: ParkingSession[];
 }
 
-const SEED_FILE = path.join(DATA_DIR, 'demo-seed.json');
+const SEED_FILE = path.join(SEED_DIR, 'demo-seed.json');
 const RUNTIME_FILE = path.join(DATA_DIR, 'demo-runtime.json');
 
+const FALLBACK_SEED: DemoDatabase = {
+  users: [
+    {
+      id: 'demo-user-001',
+      full_name: 'Aarav Sharma',
+      email: 'demo@wheredidipark.app',
+      profile_image: null,
+      preferred_vehicle_id: 'veh-demo-001',
+      notification_preferences: {
+        parkingReminders: true,
+        soundAlerts: false,
+        reminderLeadMinutes: 15,
+      },
+      privacy_settings: {
+        defaultShareHours: 4,
+        saveGpsHistory: true,
+      },
+      created_at: '2026-10-01T08:00:00.000Z',
+    },
+  ],
+  vehicles: [
+    {
+      id: 'veh-demo-001',
+      user_id: 'demo-user-001',
+      vehicle_type: 'Four Wheeler',
+      vehicle_name: 'Honda City i-VTEC (Silver)',
+      registration_number: 'PB-08-EQ-4291',
+      is_default: true,
+      created_at: '2026-10-01T08:05:00.000Z',
+    },
+    {
+      id: 'veh-demo-002',
+      user_id: 'demo-user-001',
+      vehicle_type: 'Two Wheeler',
+      vehicle_name: 'TVS Jupiter 125 (Blue)',
+      registration_number: 'PB-08-DR-1184',
+      is_default: false,
+      created_at: '2026-10-03T09:15:00.000Z',
+    },
+  ],
+  parking_sessions: [
+    {
+      id: 'sess-demo-active',
+      user_id: 'demo-user-001',
+      vehicle_id: 'veh-demo-001',
+      vehicle_type: 'Four Wheeler',
+      vehicle_name: 'Honda City i-VTEC (Silver)',
+      registration_number: 'PB-08-EQ-4291',
+      parking_location_name: 'Campus Central Block 34 Parking',
+      building_name: 'Academic Block 34 — Basement Deck',
+      floor_number: 'B1',
+      parking_zone: 'Zone B (Staff & Student)',
+      row_number: 'Row 04',
+      slot_number: 'B1-42',
+      landmark: 'Near Pillar P12 & North Elevator Lobby',
+      latitude: 31.2554,
+      longitude: 75.7049,
+      photo_url: null,
+      notes: '[Demo Session] Parked opposite the EV charging pillar. Exit stairs are 20m left.',
+      parking_status: 'active',
+      reminder_at: null,
+      share_token: null,
+      share_expires_at: null,
+      parked_at: '2026-12-08T13:15:00.000Z',
+      completed_at: null,
+      created_at: '2026-12-08T13:15:00.000Z',
+    },
+    {
+      id: 'sess-demo-hist-1',
+      user_id: 'demo-user-001',
+      vehicle_id: 'veh-demo-002',
+      vehicle_type: 'Two Wheeler',
+      vehicle_name: 'TVS Jupiter 125 (Blue)',
+      registration_number: 'PB-08-DR-1184',
+      parking_location_name: 'UniMall Open Two-Wheeler Bay',
+      building_name: 'UniMall North Plaza',
+      floor_number: 'Ground',
+      parking_zone: 'Zone A (2W Shade)',
+      row_number: 'Row 02',
+      slot_number: 'TW-19',
+      landmark: 'Next to Main Bookshop Entrance',
+      latitude: 31.2539,
+      longitude: 75.7032,
+      photo_url: null,
+      notes: '[Demo History] Helmet locked under seat.',
+      parking_status: 'completed',
+      reminder_at: null,
+      share_token: null,
+      share_expires_at: null,
+      parked_at: '2026-12-07T09:10:00.000Z',
+      completed_at: '2026-12-07T14:40:00.000Z',
+      created_at: '2026-12-07T09:10:00.000Z',
+    },
+  ],
+};
+
+let memoryFallbackDb: DemoDatabase | null = null;
+
+function readSeedData(): DemoDatabase {
+  try {
+    if (fs.existsSync(SEED_FILE)) {
+      return JSON.parse(fs.readFileSync(SEED_FILE, 'utf-8')) as DemoDatabase;
+    }
+  } catch {
+    // Fall back to embedded seed
+  }
+  return structuredClone(FALLBACK_SEED);
+}
+
 function ensureLoaded(): DemoDatabase {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(RUNTIME_FILE)) {
+      const seed = readSeedData();
+      fs.writeFileSync(RUNTIME_FILE, JSON.stringify(seed, null, 2), 'utf-8');
+    }
+    const raw = fs.readFileSync(RUNTIME_FILE, 'utf-8');
+    const parsed = JSON.parse(raw) as DemoDatabase;
+    memoryFallbackDb = parsed;
+    return parsed;
+  } catch {
+    if (!memoryFallbackDb) {
+      memoryFallbackDb = readSeedData();
+    }
+    return memoryFallbackDb;
   }
-  if (!fs.existsSync(RUNTIME_FILE)) {
-    const seed = fs.readFileSync(SEED_FILE, 'utf-8');
-    fs.writeFileSync(RUNTIME_FILE, seed, 'utf-8');
-  }
-  const raw = fs.readFileSync(RUNTIME_FILE, 'utf-8');
-  return JSON.parse(raw) as DemoDatabase;
 }
 
 function persist(db: DemoDatabase): void {
-  fs.writeFileSync(RUNTIME_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  memoryFallbackDb = db;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(RUNTIME_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  } catch {
+    // Keep memoryFallbackDb updated when filesystem is unavailable
+  }
 }
 
 export function hashDemoPassword(password: string): string {
@@ -104,7 +230,7 @@ export const demoStore = {
 
   resetDemoAccount(userId: string): void {
     const db = ensureLoaded();
-    const seed = JSON.parse(fs.readFileSync(SEED_FILE, 'utf-8')) as DemoDatabase;
+    const seed = readSeedData();
     if (userId === 'demo-user-001') {
       db.users = [
         ...db.users.filter((u) => u.id !== 'demo-user-001'),
